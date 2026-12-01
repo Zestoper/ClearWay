@@ -5,7 +5,7 @@
 ## 시연 영상
 https://github.com/user-attachments/assets/49607a6b-1db7-49d1-aab9-4dccae5d4247
 
-**서비스**: https://clear-way-drab.vercel.app
+**서비스**: https://clearway.junyoungp.dev
 > 백엔드는 Render 무료 플랜이라 처음 접속 시 서버가 깨어나는 데 최대 1분 정도 걸립니다.
 
 ---
