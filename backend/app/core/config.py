@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     SERPAPI_KEY: str = ""
     SERPAPI_MONTHLY_BUDGET: int = 230   # 무료 250회 중 여유분을 남긴 월 예산
     FARE_CACHE_HOURS: int = 12          # 같은 노선·날짜 재조회 간격
+    # 홈 최저가 그래프용 미리 조회가 남겨 둘 월 예산 (사용자 검색 몫)
+    HOME_FARE_RESERVE: int = 60
 
     class Config:
         env_file = ".env"

@@ -9,7 +9,7 @@
 import logging
 import threading
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import httpx
 from sqlalchemy.orm import Session
@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.models.flight import Flight
 
-from .builder import KST, build_rows
+from .builder import KST, REAL_WINDOW_DAYS, build_rows, today_kst
 from .incheon import IncheonClient
 from .kac import KacClient
 from .projection import mark_unconfirmed
@@ -74,6 +74,18 @@ def collect_movements(service_key: str):
     return deps, arrs, errors, calls
 
 
+def _warm_home_fares(db: Session) -> dict:
+    """실시세 조회가 실패해도 항공편 수집 결과는 그대로 둔다."""
+    from app.services.fares import warm_home_fares  # 순환 import 방지
+    try:
+        today = today_kst()
+        return warm_home_fares(db, today, today + timedelta(days=REAL_WINDOW_DAYS))
+    except Exception as e:  # noqa: BLE001
+        db.rollback()
+        log.exception("홈 실시세 미리 조회 실패")
+        return {"stopped": "error", "message": str(e)[:200]}
+
+
 def get_last_result() -> dict:
     return dict(last_result)
 
@@ -96,6 +108,8 @@ def run_sync(session_factory) -> dict:
             # 두 기관 모두 정상 수집됐을 때만: 실데이터에 끝내 안 나온 예정편 판매 중지
             if not errors and rows:
                 unconfirmed = mark_unconfirmed(db)
+            # 홈 최저가 그래프: 실제 운항편 범위(오늘 ~ D+6)의 실시세를 미리 받아 둔다
+            home_fares = _warm_home_fares(db)
 
         top_unknown = sorted(stats.unknown_routes.items(), key=lambda x: -x[1])[:10]
         last_result = {
@@ -110,6 +124,7 @@ def run_sync(session_factory) -> dict:
             "skipped_no_route": stats.skipped_no_route,
             "skipped_out_of_window": stats.skipped_out_of_window,
             "top_unknown_routes": top_unknown,
+            "home_fares": home_fares,
             "errors": errors,
         }
         log.info("항공편 동기화 완료: %s", last_result)

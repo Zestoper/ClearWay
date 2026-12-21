@@ -62,13 +62,15 @@ def lowest_fares(
     실제 데이터만 쓴다
     - 항공편: 공공 API로 받은 실제 운항편(KAC · ICN)만 · 오늘 ~ D+6 (예정편 SCHED 제외)
     - 운임: SerpApi로 받은 실시세(price_source='live')만 · 노선 기준 산정가는 쓰지 않는다
-    실제 운항편은 있지만 아직 실시세가 없는 날은 min_price=None으로 내려준다 (그날을 검색하면 실시세를 받아 온다).
-    실시세 API를 여기서 부르지 않으므로 시세 예산을 쓰지 않는다."""
+    실시세는 항공편 수집 직후 warm_home_fares가 미리 받아 둔다. 여기서는 실시세 API를 부르지 않는다.
+    실시세 조회 결과 우리 편과 맞는 가격이 없던 날은 min_price=None이다."""
     today = today_kst()
     last_day = today + timedelta(days=REAL_WINDOW_DAYS)
-    live_min = func.min(case((Flight.price_source == "live", Flight.economy_price)))
+    is_live = Flight.price_source == "live"
+    live_min = func.min(case((is_live, Flight.economy_price)))
+    live_at = func.max(case((is_live, Flight.price_updated_at)))
     rows = (
-        db.query(Flight.date, live_min, func.count(Flight.id))
+        db.query(Flight.date, live_min, func.count(Flight.id), live_at)
         .filter(
             Flight.source.in_(REAL_FLIGHT_SOURCES),
             Flight.is_cancelled.is_(False),
@@ -82,8 +84,13 @@ def lowest_fares(
         .all()
     )
     return [
-        {"date": d.isoformat(), "min_price": float(p) if p is not None else None, "flights": n}
-        for d, p, n in rows
+        {
+            "date": d.isoformat(),
+            "min_price": float(p) if p is not None else None,
+            "flights": n,
+            "price_updated_at": at.isoformat() if at else None,
+        }
+        for d, p, n, at in rows
     ]
 
 @router.get("/{flight_id}", response_model=FlightOut)
