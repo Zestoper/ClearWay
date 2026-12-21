@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import Header from './components/layout/Header'
 import './App.css'
+import NoticeTicker from './components/home/NoticeTicker'
 import Home from './components/pages/Home'
 import SearchBar from './components/common/SearchBar'
 import FlightBooking from './components/pages/FlightBooking'
@@ -121,14 +122,22 @@ function App() {
             onSearch={p => { setSearchParams(p); navigate('booking') }}
             onGoMyTrips={(ref, lastName) => { setReservationsInitial({ ref: ref ?? '', lastName: lastName ?? '' }); navigate('reservations') }}
             onGoCheckin={(ref, lastName) => { setCheckinInitial({ ref: ref ?? '', lastName: lastName ?? '' }); navigate('checkin') }}
+            onGoFlightStatus={() => navigate('flight-status')}
+            topSlot={<NoticeTicker onGoNotice={() => navigate('notice')} />}
             isLoggedIn={user !== null}
           />
           <Home
             onGoNextrip={() => navigate('nextrip')}
-            onGoBooking={(code) => { setSearchParams({ from_code: 'ICN', to_code: code, date: '', tripType: 'roundtrip' }); navigate('booking') }}
+            onGoBookingDate={(code, date) => {
+              // 최저가 그래프 막대: 그날 편도 검색 · 코드가 없으면 예매 화면만 연다
+              if (code) setSearchParams({ from_code: 'ICN', to_code: code, date, tripType: 'oneway' })
+              navigate('booking')
+            }}
             onGoNotice={() => navigate('notice')}
-            onGoReview={() => navigate('review')}
-            onGoAIReview={() => navigate('ai-review')}
+            onGoCsevice={() => navigate('csevice')}
+            onGoCheckin={() => navigate('checkin')}
+            onGoReservations={() => navigate('reservations')}
+            onGoFlightStatus={() => navigate('flight-status')}
             onGoReviews={() => navigate('reviews')}
           />
         </>

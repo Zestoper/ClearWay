@@ -1,11 +1,74 @@
 .search-section {
-    background: linear-gradient(145deg, #1e3a8a 0%, #1d4ed8 45%, #0ea5e9 100%);
-    padding: calc(64px + 56px) 32px 64px;
+    background: #fff;
+    padding: 64px 16px 8px;
+}
+
+/* 히어로: 화면 가장자리에서 살짝 들어간 둥근 남색 박스 */
+.sb-hero {
+    position: relative;
+    max-width: 1408px;
+    margin: 8px auto 0;
+    height: 400px;
+    border-radius: 28px;
+    overflow: hidden;
+    color: #fff;
+    background:
+        radial-gradient(900px 400px at 85% 10%, rgba(56, 189, 248, 0.28), transparent 60%),
+        radial-gradient(600px 300px at 10% 100%, rgba(56, 189, 248, 0.12), transparent 60%),
+        linear-gradient(135deg, #0b1324 0%, var(--cw-ink) 50%, #1e293b 100%);
+}
+
+.sb-hero-text {
+    position: relative;
+    max-width: 1176px;
+    margin: 0 auto;
+    padding: 64px 32px 0;
+}
+
+.sb-hero-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--cw-accent);
+    color: var(--cw-ink);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.sb-hero h1 {
+    margin-top: 16px;
+    font-size: 50px;
+    line-height: 1.2;
+    font-weight: 900;
+    letter-spacing: -1.5px;
+}
+
+.sb-hero p {
+    margin-top: 14px;
+    font-size: 17px;
+    color: #cbd5e1;
+}
+
+.sb-hero-plane {
+    position: absolute;
+    right: 8%;
+    top: 40px;
+    width: 220px;
+    height: 220px;
+    color: rgba(255, 255, 255, 0.18);
+    transform: rotate(-12deg);
+}
+
+.search-range-note {
+    margin-left: auto;
+    font-size: 13px;
+    color: #64748b;
 }
 
 .search-widget {
-    max-width: 1320px;
-    margin: 0 auto;
+    position: relative;
+    max-width: 1176px;
+    margin: -96px auto 0;
     background: #fff;
     border-radius: 20px;
     box-shadow: 0 16px 64px rgba(0, 0, 0, 0.2);
@@ -13,7 +76,10 @@
 }
 
 .search-tabs {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    background: var(--cw-tint);
     border-bottom: 1px solid #e5e7eb;
     border-radius: 20px 20px 0 0;
     overflow: hidden;
@@ -22,6 +88,7 @@
 .search-tab {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
     padding: 18px 32px;
     background: transparent;
@@ -42,14 +109,14 @@
 }
 
 .search-tab:hover {
-    color: #1d4ed8;
+    color: var(--cw-ink);
 }
 
 .search-tab.active {
-    background: #1e3a8a;
-    color: #fff;
-    font-weight: 700;
-    border-bottom-color: #1e3a8a;
+    background: #fff;
+    color: var(--cw-ink);
+    font-weight: 800;
+    border-bottom-color: #fff;
     border-radius: 0;
 }
 
@@ -86,7 +153,7 @@
 }
 
 .booking-type-toggle button.active {
-    background: #1e3a8a;
+    background: var(--cw-ink);
     color: #fff;
     font-weight: 700;
 }
@@ -110,14 +177,14 @@
 }
 
 .trip-type-options button:hover {
-    border-color: #1d4ed8;
-    color: #1d4ed8;
+    border-color: var(--cw-ink);
+    color: var(--cw-ink);
 }
 
 .trip-type-options button.active {
-    background: #eff6ff;
-    border-color: #1d4ed8;
-    color: #1d4ed8;
+    background: var(--cw-tint);
+    border-color: var(--cw-ink);
+    color: var(--cw-ink);
     font-weight: 700;
 }
 
@@ -298,8 +365,8 @@
 .search-submit {
     margin: 0;
     padding: 16px 32px;
-    background: #1d4ed8;
-    color: #fff;
+    background: var(--cw-accent);
+    color: var(--cw-ink);
     border: none;
     border-radius: 40px;
     font-size: 15px;
@@ -314,7 +381,7 @@
 }
 
 .search-submit:hover {
-    background: #1e40af;
+    background: var(--cw-accent-strong);
 }
 
 .search-submit:active {
@@ -355,14 +422,14 @@
 }
 
 .airport-option.active {
-    background: #eff6ff;
-    color: #1d4ed8;
+    background: var(--cw-tint);
+    color: var(--cw-ink);
 }
 
 .airport-option strong {
     font-size: 15px;
     font-weight: 800;
-    color: #1d4ed8;
+    color: var(--cw-ink);
     min-width: 36px;
 }
 
@@ -459,8 +526,8 @@
 }
 
 .counter-btn:hover {
-    border-color: #1d4ed8;
-    color: #1d4ed8;
+    border-color: var(--cw-ink);
+    color: var(--cw-ink);
 }
 
 .counter-val {
@@ -475,7 +542,7 @@
     width: 100%;
     margin-top: 14px;
     padding: 10px;
-    background: #1d4ed8;
+    background: var(--cw-ink);
     color: #fff;
     border: none;
     border-radius: 8px;
@@ -486,7 +553,7 @@
 }
 
 .popup-confirm-btn:hover {
-    background: #1e40af;
+    background: var(--cw-ink-2);
 }
 
 .class-popup {
@@ -516,7 +583,7 @@
 }
 
 .class-option.active {
-    color: #1d4ed8;
+    color: var(--cw-ink);
     font-weight: 700;
 }
 
@@ -530,8 +597,8 @@
 }
 
 .class-option.active .class-radio {
-    border-color: #1d4ed8;
-    background: #1d4ed8;
+    border-color: var(--cw-ink);
+    background: var(--cw-ink);
     box-shadow: inset 0 0 0 3px #fff;
 }
 
@@ -546,7 +613,7 @@
 .tab-lookup-icon {
     width: 52px;
     height: 52px;
-    background: #eff6ff;
+    background: var(--cw-tint);
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -557,7 +624,7 @@
 .tab-lookup-icon svg {
     width: 26px;
     height: 26px;
-    color: #1d4ed8;
+    color: var(--cw-ink);
 }
 
 .tab-lookup-title {
@@ -596,7 +663,7 @@
 }
 
 .tab-lookup-input:focus {
-    border-color: #1d4ed8;
+    border-color: var(--cw-ink);
 }
 
 .tab-lookup-input::placeholder {
@@ -605,7 +672,7 @@
 
 .tab-lookup-btn {
     padding: 13px 28px;
-    background: #1d4ed8;
+    background: var(--cw-ink);
     color: #fff;
     border: none;
     border-radius: 10px;
@@ -618,7 +685,7 @@
 }
 
 .tab-lookup-btn:hover {
-    background: #1e40af;
+    background: var(--cw-ink-2);
 }
 
 .dest-modal-overlay {
@@ -701,13 +768,13 @@
 }
 
 .dest-tab-btn:hover {
-    color: #1d4ed8;
+    color: var(--cw-ink);
 }
 
 .dest-tab-btn.active {
-    color: #1d4ed8;
+    color: var(--cw-ink);
     font-weight: 700;
-    border-bottom-color: #1d4ed8;
+    border-bottom-color: var(--cw-ink);
 }
 
 .dest-modal-body {
@@ -752,19 +819,19 @@
 }
 
 .dest-item:hover {
-    border-color: #1d4ed8;
-    background: #eff6ff;
+    border-color: var(--cw-ink);
+    background: var(--cw-tint);
 }
 
 .dest-item.active {
-    border-color: #1d4ed8;
-    background: #eff6ff;
+    border-color: var(--cw-ink);
+    background: var(--cw-tint);
 }
 
 .dest-item-code {
     font-size: 15px;
     font-weight: 900;
-    color: #1d4ed8;
+    color: var(--cw-ink);
     min-width: 38px;
     flex-shrink: 0;
 }
@@ -795,7 +862,38 @@
 
 @media (max-width: 768px) {
   .search-section {
-    padding: calc(57px + 32px) 16px 40px;
+    padding: 57px 12px 8px;
+  }
+
+  .sb-hero {
+    height: auto;
+    padding-bottom: 120px;
+    border-radius: 20px;
+  }
+
+  .sb-hero-text {
+    padding: 36px 20px 0;
+  }
+
+  .sb-hero h1 {
+    font-size: 30px;
+  }
+
+  .sb-hero p {
+    font-size: 15px;
+  }
+
+  .sb-hero-plane {
+    display: none;
+  }
+
+  .search-widget {
+    margin-top: -88px;
+  }
+
+  .search-range-note {
+    margin-left: 0;
+    width: 100%;
   }
 
   .search-body {
@@ -803,9 +901,13 @@
   }
 
   .search-tab {
-    padding: 14px 16px;
+    padding: 14px 4px;
     font-size: 13px;
     gap: 6px;
+  }
+
+  .search-tab svg {
+    display: none;
   }
 
   .search-suboptions {
@@ -871,5 +973,23 @@
 
   .dest-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* 데스크톱: 위젯 폭이 줄어든 만큼 칸 여백을 줄여서 검색 버튼까지 한 줄에 둔다 */
+@media (min-width: 769px) {
+  .search-fields {
+    flex-wrap: nowrap;
+    padding: 0 12px 0 0;
+  }
+
+  .airport-selector {
+    padding: 24px 24px;
+    gap: 18px;
+  }
+
+  .search-field {
+    padding: 18px 14px;
+    min-width: 0;
   }
 }

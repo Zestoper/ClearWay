@@ -1,3 +1,15 @@
+/* CLEARWAY 색 토큰: 바탕은 남색 · 포인트 색은 --cw-accent 하나만 쓴다 */
+:root {
+  --cw-ink: #0f172a;
+  --cw-ink-2: #1e293b;
+  --cw-muted: #64748b;
+  --cw-line: #e2e8f0;
+  --cw-tint: #f1f5f9;
+  --cw-bg-soft: #f8fafc;
+  --cw-accent: #38bdf8;
+  --cw-accent-strong: #0ea5e9;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
