@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import './SearchBar.css';
 import DatePicker from './DatePicker';
@@ -111,6 +112,10 @@ interface Props {
     onGoMyTrips?: (ref?: string, lastName?: string) => void;
     onGoCheckin?: (ref?: string, lastName?: string) => void;
     isLoggedIn?: boolean;
+    // 네 번째 탭 '항공편 현황'은 페이지로 바로 이동한다
+    onGoFlightStatus?: () => void;
+    // 히어로 위에 붙는 영역 (홈의 공지 한 줄)
+    topSlot?: ReactNode;
 }
 
 function todayStr() {
@@ -124,7 +129,7 @@ function plusDays(base: string, n: number) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-export default function SearchBar({ onSearch, onGoMyTrips, onGoCheckin, isLoggedIn }: Props) {
+export default function SearchBar({ onSearch, onGoMyTrips, onGoCheckin, isLoggedIn, onGoFlightStatus, topSlot }: Props) {
     const { toast } = useToast()
     const [activeTab, setActiveTab] = useState('booking');
     const [bookingType, setBookingType] = useState('regular');
@@ -193,6 +198,17 @@ export default function SearchBar({ onSearch, onGoMyTrips, onGoCheckin, isLogged
 
     return (
         <section className="search-section" onClick={closeDropdowns}>
+            {topSlot}
+            <div className="sb-hero">
+                <div className="sb-hero-text">
+                    <span className="sb-hero-badge">NEXTRIP AI</span>
+                    <h1>항공권을 예약하면<br />여행 일정이 따라와요</h1>
+                    <p>도착 · 출발 시각에 맞춘 일자별 동선과 짐 리스트까지</p>
+                </div>
+                <svg className="sb-hero-plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M17.8 19.2L16 11l3.5-3.5C21 6 21 4 19.5 2.5S18 2 16.5 3.5L13 7 4.8 5.2C4.3 5.1 3.9 5.4 3.7 5.8l-.3.5c-.2.4-.1.9.3 1.1L8 10 5.9 12.4 4 12l-1 1 2 1 1 2 1-1-.4-1.9L9 11l3.1 4.3c.3.4.8.5 1.2.3l.5-.3c.3-.2.6-.6.5-1.1z" />
+                </svg>
+            </div>
             <div className="search-widget" onClick={(e) => e.stopPropagation()}>
 
                 <div className="search-tabs">
@@ -246,6 +262,15 @@ export default function SearchBar({ onSearch, onGoMyTrips, onGoCheckin, isLogged
                         </svg>
                         체크인
                     </button>
+                    {onGoFlightStatus && (
+                        <button className="search-tab" onClick={onGoFlightStatus}>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                <circle cx="12" cy="12" r="9" />
+                                <path d="M12 7v5l3 2" />
+                            </svg>
+                            항공편 현황
+                        </button>
+                    )}
                 </div>
 
                 <div className="search-body">
@@ -281,6 +306,7 @@ export default function SearchBar({ onSearch, onGoMyTrips, onGoCheckin, isLogged
                                         편도
                                     </button>
                                 </div>
+                                <span className="search-range-note">오늘부터 6일 뒤까지는 실제 운항편 · 1년 뒤까지 예약 가능</span>
                             </div>
 
                             <div className="search-fields">

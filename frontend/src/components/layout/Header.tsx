@@ -48,6 +48,23 @@ export default function Header({ currentPage, onNavigate, user, onGoLogin, onLog
     { page: 'nextrip',       label: 'NEXTRIP', className: 'nav-nextrip' },
   ]
 
+  const navGroups: { label: string; items: { page: Page; label: string }[] }[] = [
+    { label: '예약', items: [
+      { page: 'booking', label: '항공권 예매' },
+      { page: 'reservations', label: '내 예약' },
+      { page: 'checkin', label: '체크인' },
+    ] },
+    { label: '여행 준비', items: [
+      { page: 'nextrip', label: 'NEXTRIP AI 일정' },
+      { page: 'flight-status', label: '항공편 현황' },
+    ] },
+    { label: '고객지원', items: [
+      { page: 'notice', label: '공지/이벤트' },
+      { page: 'csevice', label: '고객센터' },
+      { page: 'reviews', label: '이용 후기' },
+    ] },
+  ]
+
   return (
     <>
     <header className="header">
@@ -56,17 +73,44 @@ export default function Header({ currentPage, onNavigate, user, onGoLogin, onLog
           CLEAR<span className="logo-accent">WAY</span>
         </button>
 
-        <nav className="nav">
-          {navItems.map(({ page, label, className }) => (
+        {/* 데스크톱: 묶음 메뉴 · 마우스를 올리거나 키보드로 들어오면 전체 메뉴가 펼쳐진다 */}
+        <div className="nav-area">
+          <nav className="nav" aria-label="메인 메뉴">
+            {navGroups.map(g => (
+              <button
+                key={g.label}
+                className={g.items.some(i => i.page === currentPage) ? 'active' : ''}
+                onClick={() => onNavigate(g.items[0].page)}
+              >
+                {g.label}
+              </button>
+            ))}
             <button
-              key={page}
-              className={[className, currentPage === page ? 'active' : ''].filter(Boolean).join(' ')}
-              onClick={() => onNavigate(page)}
+              className={['nav-nextrip', currentPage === 'nextrip' ? 'active' : ''].filter(Boolean).join(' ')}
+              onClick={() => onNavigate('nextrip')}
             >
-              {label}
+              NEXTRIP
             </button>
-          ))}
-        </nav>
+          </nav>
+          <div className="mega">
+            <div className="mega-inner">
+              {navGroups.map(g => (
+                <div key={g.label} className="mega-col">
+                  <p className="mega-title">{g.label}</p>
+                  {g.items.map(i => (
+                    <button key={i.page} className={currentPage === i.page ? 'active' : ''} onClick={() => onNavigate(i.page)}>
+                      {i.label}
+                    </button>
+                  ))}
+                </div>
+              ))}
+              <button className="mega-card" onClick={() => onNavigate('nextrip')}>
+                <strong>NEXTRIP AI</strong>
+                <span>예약한 항공편으로 일정 · 짐 리스트 만들기</span>
+              </button>
+            </div>
+          </div>
+        </div>
 
         <div className="header-right">
           {isLoggedIn ? (

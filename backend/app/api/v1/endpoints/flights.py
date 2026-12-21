@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from typing import Optional
 from datetime import date, datetime, timedelta
-from sqlalchemy import or_
+from sqlalchemy import func, or_
 from app.db.database import get_db
 from app.models.flight import Flight
 from app.models.booking import Booking, BookingStatus
@@ -50,6 +50,34 @@ def list_flights(
     if date:
         q = q.filter(Flight.date == date)
     return q.order_by(Flight.date, Flight.depart_time).offset(offset).limit(limit).all()
+
+@router.get("/lowest-fares")
+def lowest_fares(
+    from_code: str = Query(..., min_length=3, max_length=3),
+    to_code: str = Query(..., min_length=3, max_length=3),
+    days: int = Query(default=21, ge=1, le=60),
+    db: Session = Depends(get_db),
+):
+    """노선의 날짜별 이코노미 최저가 (홈 '최저가로 떠나는 여행' 그래프용).
+    DB에 이미 있는 항공편 운임만 모은다: 예정편을 새로 만들거나 실시세 API를 부르지 않아서 가볍고 시세 예산을 쓰지 않는다.
+    항공편이 없는 날은 빠진다."""
+    today = today_kst()
+    last_day = today + timedelta(days=days - 1)
+    rows = (
+        db.query(Flight.date, func.min(Flight.economy_price))
+        .filter(
+            Flight.source != "mock",
+            Flight.is_cancelled.is_(False),
+            Flight.from_code == from_code.upper(),
+            Flight.to_code == to_code.upper(),
+            Flight.date >= today,
+            Flight.date <= last_day,
+        )
+        .group_by(Flight.date)
+        .order_by(Flight.date)
+        .all()
+    )
+    return [{"date": d.isoformat(), "min_price": float(p)} for d, p in rows if p is not None]
 
 @router.get("/{flight_id}", response_model=FlightOut)
 def get_flight(flight_id: int, db: Session = Depends(get_db)):
