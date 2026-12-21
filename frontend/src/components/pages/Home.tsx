@@ -25,6 +25,7 @@ interface DayFare {
   date: string
   min_price: number | null
   flights: number
+  price_updated_at: string | null
 }
 
 // 최저가 그래프에 보여줄 노선 (도착 코드는 항공편 데이터와 같은 값)
@@ -38,6 +39,11 @@ const won = (n: number) => `₩${Math.round(n).toLocaleString('ko-KR')}`
 const shortDate = (iso: string) => {
   const [, m, d] = iso.split('-')
   return `${Number(m)}/${Number(d)}`
+}
+// 실시세 조회 시각 '12/21 18:17'
+const fetchedAt = (iso: string) => {
+  const d = new Date(iso)
+  return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 const longDate = (iso: string) => {
   const [, m, d] = iso.split('-')
@@ -105,16 +111,16 @@ function LowestFares({ onPick }: { onPick: (code: string, date: string) => void 
         <div className="hm-bars">
           {fares.map(f => {
             if (f.min_price === null) {
-              // 운항편은 있지만 아직 실시세를 받지 않은 날: 높이 없이 '시세 확인'만 보여준다
+              // 운항편은 있지만 실시세 조회에서 우리 편 가격이 안 나온 날
               return (
                 <span key={f.date} className="hm-bar-col">
                   <button
                     className="hm-bar unpriced"
                     onClick={() => onPick(route, f.date)}
-                    aria-label={`${longDate(f.date)} 운항편 ${f.flights}편 · 검색해서 시세 확인`}
-                    title={`${longDate(f.date)} 운항편 ${f.flights}편 · 검색하면 실시세를 받아와요`}
+                    aria-label={`${longDate(f.date)} 운항편 ${f.flights}편 · 실시세 없음 · 항공편 검색`}
+                    title={`${longDate(f.date)} 운항편 ${f.flights}편 · 실시세 없음`}
                   >
-                    시세<br />확인
+                    시세<br />없음
                   </button>
                   <small>{shortDate(f.date)}</small>
                 </span>
@@ -129,7 +135,7 @@ function LowestFares({ onPick }: { onPick: (code: string, date: string) => void 
                   style={{ height: `${height(f.min_price)}%` }}
                   onClick={() => onPick(route, f.date)}
                   aria-label={`${longDate(f.date)} 최저 ${won(f.min_price)} 항공편 검색`}
-                  title={`${longDate(f.date)} ${won(f.min_price)} · 운항편 ${f.flights}편`}
+                  title={`${longDate(f.date)} ${won(f.min_price)} · 운항편 ${f.flights}편${f.price_updated_at ? ` · ${fetchedAt(f.price_updated_at)} 조회` : ''}`}
                 />
                 <small>{shortDate(f.date)}</small>
               </span>
@@ -137,7 +143,7 @@ function LowestFares({ onPick }: { onPick: (code: string, date: string) => void 
           })}
         </div>
       )}
-      <p className="hm-note"><Info size={14} /> 운항편: 한국공항공사 · 인천국제공항공사 / 운임: SerpApi Google Flights 실시세 · 막대를 누르면 그날 항공편을 검색해요</p>
+      <p className="hm-note"><Info size={14} /> 운항편: 한국공항공사 · 인천국제공항공사 / 운임: SerpApi Google Flights 실시세(날짜별로 처음 수집할 때 조회) · 막대를 누르면 그날 항공편을 검색해요</p>
     </section>
   )
 }

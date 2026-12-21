@@ -121,3 +121,42 @@ def apply_live_fares(db: Session, origin: str, dest: str, day: date) -> str:
             db.rollback()
             log.exception("실시세 적용 중 오류")
             return "error"
+
+
+# 홈 '최저가로 떠나는 여행' 그래프 노선 (프론트 Home.tsx FARE_ROUTES와 같은 값)
+HOME_FARE_ROUTES = (("ICN", "NRT"), ("ICN", "KIX"), ("ICN", "BKK"))
+
+
+def warm_home_fares(db: Session, today: date, last_day: date) -> dict:
+    """홈 그래프 노선의 날짜별 실시세를 미리 받아 둔다 (항공편 수집 직후 호출).
+
+    호출 수를 아끼는 규칙
+    - 한 번이라도 조회에 성공한 날짜(ok / empty)는 다시 부르지 않는다
+      → 처음 한 번 7일치를 채운 뒤에는 하루에 새로 들어오는 D+6 날짜만 노선당 1회
+    - 사용자 검색 몫으로 HOME_FARE_RESERVE만큼 월 예산을 남긴다
+    """
+    result = {"called": 0, "skipped": 0, "stopped": None}
+    if not settings.SERPAPI_KEY:
+        result["stopped"] = "disabled"
+        return result
+    limit = settings.SERPAPI_MONTHLY_BUDGET - settings.HOME_FARE_RESERVE
+    day = today
+    while day <= last_day:
+        for origin, dest in HOME_FARE_ROUTES:
+            done = (
+                db.query(FareLookup.id)
+                .filter_by(from_code=origin, to_code=dest, date=day)
+                .filter(FareLookup.status.in_(("ok", "empty")))
+                .first()
+            )
+            if done:
+                result["skipped"] += 1
+                continue
+            if calls_this_month(db) >= limit:
+                result["stopped"] = "reserve"
+                return result
+            status = apply_live_fares(db, origin, dest, day)
+            if status in ("ok", "empty", "error"):
+                result["called"] += 1
+        day += timedelta(days=1)
+    return result
