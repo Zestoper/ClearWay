@@ -2,13 +2,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from typing import Optional
 from datetime import date, datetime, timedelta
-from sqlalchemy import func, or_
+from sqlalchemy import case, func, or_
 from app.db.database import get_db
 from app.models.flight import Flight
 from app.models.booking import Booking, BookingStatus
 from app.schemas.flight import FlightOut
 from app.services.flight_sync.builder import BOOKABLE_DAYS, KST, REAL_WINDOW_DAYS, today_kst
-from app.services.flight_sync.projection import ensure_projected
+from app.services.flight_sync.projection import REAL_SOURCES as REAL_FLIGHT_SOURCES, ensure_projected
 from app.services.fares import apply_live_fares
 
 router = APIRouter()
@@ -55,18 +55,22 @@ def list_flights(
 def lowest_fares(
     from_code: str = Query(..., min_length=3, max_length=3),
     to_code: str = Query(..., min_length=3, max_length=3),
-    days: int = Query(default=21, ge=1, le=60),
     db: Session = Depends(get_db),
 ):
-    """노선의 날짜별 이코노미 최저가 (홈 '최저가로 떠나는 여행' 그래프용).
-    DB에 이미 있는 항공편 운임만 모은다: 예정편을 새로 만들거나 실시세 API를 부르지 않아서 가볍고 시세 예산을 쓰지 않는다.
-    항공편이 없는 날은 빠진다."""
+    """노선의 날짜별 실시세 최저가 (홈 '최저가로 떠나는 여행' 그래프용).
+
+    실제 데이터만 쓴다
+    - 항공편: 공공 API로 받은 실제 운항편(KAC · ICN)만 · 오늘 ~ D+6 (예정편 SCHED 제외)
+    - 운임: SerpApi로 받은 실시세(price_source='live')만 · 노선 기준 산정가는 쓰지 않는다
+    실제 운항편은 있지만 아직 실시세가 없는 날은 min_price=None으로 내려준다 (그날을 검색하면 실시세를 받아 온다).
+    실시세 API를 여기서 부르지 않으므로 시세 예산을 쓰지 않는다."""
     today = today_kst()
-    last_day = today + timedelta(days=days - 1)
+    last_day = today + timedelta(days=REAL_WINDOW_DAYS)
+    live_min = func.min(case((Flight.price_source == "live", Flight.economy_price)))
     rows = (
-        db.query(Flight.date, func.min(Flight.economy_price))
+        db.query(Flight.date, live_min, func.count(Flight.id))
         .filter(
-            Flight.source != "mock",
+            Flight.source.in_(REAL_FLIGHT_SOURCES),
             Flight.is_cancelled.is_(False),
             Flight.from_code == from_code.upper(),
             Flight.to_code == to_code.upper(),
@@ -77,7 +81,10 @@ def lowest_fares(
         .order_by(Flight.date)
         .all()
     )
-    return [{"date": d.isoformat(), "min_price": float(p)} for d, p in rows if p is not None]
+    return [
+        {"date": d.isoformat(), "min_price": float(p) if p is not None else None, "flights": n}
+        for d, p, n in rows
+    ]
 
 @router.get("/{flight_id}", response_model=FlightOut)
 def get_flight(flight_id: int, db: Session = Depends(get_db)):

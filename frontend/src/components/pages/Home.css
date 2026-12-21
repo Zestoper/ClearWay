@@ -171,7 +171,7 @@
 
 .hm-bar {
   width: 100%;
-  max-width: 34px;
+  max-width: 64px;
   border: none;
   border-radius: 8px 8px 0 0;
   background: #cbd5e1;
@@ -185,6 +185,22 @@
 
 .hm-bar.min {
   background: var(--cw-accent);
+}
+
+.hm-bar.unpriced {
+  height: 30%;
+  min-height: 52px;
+  border: 1.5px dashed #cbd5e1;
+  background: #fff;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--cw-muted);
+}
+
+.hm-bar.unpriced:hover {
+  border-color: var(--cw-ink);
+  background: #fff;
+  color: var(--cw-ink);
 }
 
 .hm-bar.skeleton {
@@ -305,129 +321,53 @@
   color: var(--cw-ink);
 }
 
-.hm-plan {
-  padding: 24px;
+.hm-steps {
+  list-style: none;
+  margin: 0;
+  padding: 8px 24px;
   border-radius: 20px;
   background: #fff;
   border: 1px solid var(--cw-line);
-  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.08);
 }
 
-.hm-plan-head {
+.hm-steps li {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 0;
 }
 
-.hm-plan-head b {
-  font-size: 16px;
-}
-
-.hm-plan-head > span:not(.hm-plan-days) {
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: var(--cw-tint);
-  font-size: 12px;
-  color: var(--cw-muted);
-}
-
-.hm-plan-days {
-  display: flex;
-  gap: 4px;
-  margin-left: auto;
-}
-
-.hm-plan-days em {
-  padding: 6px 10px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 700;
-  color: var(--cw-muted);
-}
-
-.hm-plan-days em.on {
-  background: var(--cw-ink);
-  color: #fff;
-}
-
-.hm-plan-steps {
-  list-style: none;
-  margin: 22px 0 0;
-  padding: 0;
-}
-
-.hm-plan-steps li {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 0 12px 4px;
-}
-
-.hm-plan-steps li + li {
-  border-top: 1px dashed var(--cw-line);
-}
-
-.hm-plan-steps i {
-  flex-shrink: 0;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 2px solid #cbd5e1;
-}
-
-.hm-plan-steps i.on {
-  border-color: var(--cw-accent);
-  background: var(--cw-accent);
-}
-
-.hm-plan-steps div {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.hm-plan-steps small {
-  font-size: 12px;
-  color: var(--cw-muted);
-}
-
-.hm-plan-steps b {
-  font-size: 15px;
-}
-
-.hm-chip-btn {
-  padding: 5px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--cw-line);
-  font-size: 12px;
-  color: #475569;
-}
-
-.hm-plan-pack {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-top: 16px;
-  padding-top: 16px;
+.hm-steps li + li {
   border-top: 1px solid var(--cw-line);
 }
 
-.hm-plan-pack b {
-  margin-right: 4px;
-  font-size: 13px;
+.hm-steps b {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cw-ink);
+  color: var(--cw-accent);
+  font-size: 14px;
 }
 
-.hm-plan-pack span {
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: var(--cw-tint);
-  font-size: 12px;
-  color: #334155;
+.hm-steps div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hm-steps strong {
+  font-size: 16px;
+}
+
+.hm-steps span {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--cw-muted);
 }
 
 /* 공지 + AI 상담 */
@@ -640,7 +580,7 @@
   }
 
   .hm-bars {
-    gap: 3px;
+    gap: 6px;
     padding: 48px 10px 0;
   }
 
@@ -648,14 +588,6 @@
     font-size: 10px;
   }
 
-  .hm-bar-col:nth-child(odd) small {
-    visibility: hidden;
-  }
-
-  .hm-plan-days {
-    margin-left: 0;
-    width: 100%;
-  }
 
   .hm-foot-grid {
     grid-template-columns: 1fr 1fr;
