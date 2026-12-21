@@ -6,7 +6,6 @@ interface Props {
   onChange: (v: string) => void
   minDate?: string
   maxDate?: string
-  showPrices?: boolean
 }
 
 const DAYS = ['일', '월', '화', '수', '목', '금', '토']
@@ -21,19 +20,7 @@ function parseYMD(s: string) {
   return new Date(y, m-1, d)
 }
 
-function mockPrice(dateStr: string): number {
-  let h = 0
-  for (let i = 0; i < dateStr.length; i++) h = (h * 31 + dateStr.charCodeAt(i)) >>> 0
-  const bases = [89000, 119000, 149000, 179000, 99000, 139000, 109000]
-  return bases[h % bases.length]
-}
-
-function fmtPrice(n: number) {
-  if (n >= 100000) return `${Math.round(n / 1000)}k`
-  return `${Math.round(n / 1000)}k`
-}
-
-export default function DatePicker({ value, onChange, minDate, maxDate, showPrices }: Props) {
+export default function DatePicker({ value, onChange, minDate, maxDate }: Props) {
   const [open, setOpen] = useState(false)
   const today = toYMD(new Date())
   const min = minDate ?? today
@@ -146,17 +133,15 @@ export default function DatePicker({ value, onChange, minDate, maxDate, showPric
             {getDays().map((day, i) => {
               const dateStr = day ? `${viewYear}-${String(viewMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}` : ''
               const disabled = !day || dateStr < min || dateStr > max
-              const price = showPrices && day && !disabled ? mockPrice(dateStr) : null
               return (
                 <button
                   key={i}
                   type="button"
-                  className={`${cellClass(day)}${showPrices ? ' has-price' : ''}`}
+                  className={cellClass(day)}
                   onClick={() => day && selectDay(day)}
                   disabled={disabled}
                 >
                   <span className="dp-day-num">{day ?? ''}</span>
-                  {price !== null && <span className="dp-price">{fmtPrice(price)}</span>}
                 </button>
               )
             })}

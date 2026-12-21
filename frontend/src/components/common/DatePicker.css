@@ -125,26 +125,11 @@
   transition: background 0.12s, color 0.12s;
 }
 
-.dp-cell.has-price {
-  height: 52px;
-}
-
 .dp-day-num {
   line-height: 1;
 }
 
-.dp-price {
-  font-size: 9px;
-  font-weight: 600;
-  color: #1d4ed8;
-  line-height: 1;
-  letter-spacing: -0.2px;
-}
-
-.dp-cell.disabled .dp-price { color: #cbd5e1; }
-.dp-cell.selected .dp-price { color: rgba(255,255,255,0.8); }
-
-.dp-cell:hover:not(.disabled):not(.empty):not(.selected) {
+.dp-cell.disabled .dp-cell.selected .dp-cell:hover:not(.disabled):not(.empty):not(.selected) {
   background: #eff6ff;
   color: #1d4ed8;
 }

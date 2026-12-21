@@ -20,9 +20,11 @@ interface NoticeItem {
   created_at: string
 }
 
+// 실제 운항편이 있는 날 (오늘 ~ D+6) · min_price는 실시세가 있을 때만 값이 있다
 interface DayFare {
   date: string
-  min_price: number
+  min_price: number | null
+  flights: number
 }
 
 // 최저가 그래프에 보여줄 노선 (도착 코드는 항공편 데이터와 같은 값)
@@ -49,7 +51,7 @@ function LowestFares({ onPick }: { onPick: (code: string, date: string) => void 
 
   useEffect(() => {
     let alive = true
-    api.get<DayFare[]>(`/flights/lowest-fares?from_code=ICN&to_code=${route}&days=21`)
+    api.get<DayFare[]>(`/flights/lowest-fares?from_code=ICN&to_code=${route}`)
       .then(d => { if (alive) setResult({ route, fares: d, failed: false }) })
       .catch(() => { if (alive) setResult({ route, fares: [], failed: true }) })
     return () => { alive = false }
@@ -59,10 +61,11 @@ function LowestFares({ onPick }: { onPick: (code: string, date: string) => void 
   const failed = result?.route === route && result.failed
 
   const { min, max, minDate } = useMemo(() => {
-    if (!fares || fares.length === 0) return { min: 0, max: 0, minDate: '' }
-    let lo = fares[0]
-    for (const f of fares) if (f.min_price < lo.min_price) lo = f
-    return { min: lo.min_price, max: Math.max(...fares.map(f => f.min_price)), minDate: lo.date }
+    const priced = (fares ?? []).filter((f): f is DayFare & { min_price: number } => f.min_price !== null)
+    if (priced.length === 0) return { min: 0, max: 0, minDate: '' }
+    let lo = priced[0]
+    for (const f of priced) if (f.min_price < lo.min_price) lo = f
+    return { min: lo.min_price, max: Math.max(...priced.map(f => f.min_price)), minDate: lo.date }
   }, [fares])
 
   // 가장 싼 날 30% · 가장 비싼 날 100% 높이
@@ -72,7 +75,7 @@ function LowestFares({ onPick }: { onPick: (code: string, date: string) => void 
     <section className="hm-sec">
       <div className="hm-head">
         <h2>최저가로 떠나는 여행</h2>
-        <span>1인 편도 · 이코노미 · 실제 운항편 운임</span>
+        <span>1인 편도 · 이코노미 · 오늘부터 6일 뒤까지 실제 운항편 · 실시세</span>
       </div>
       <div className="hm-route-tabs" role="tablist">
         {FARE_ROUTES.map(r => (
@@ -90,17 +93,33 @@ function LowestFares({ onPick }: { onPick: (code: string, date: string) => void 
 
       {fares === null ? (
         <div className="hm-bars" aria-busy="true">
-          {Array.from({ length: 14 }, (_, i) => (
+          {Array.from({ length: 7 }, (_, i) => (
             <span key={i} className="hm-bar-col"><i className="hm-bar skeleton" style={{ height: `${40 + ((i * 37) % 50)}%` }} /></span>
           ))}
         </div>
       ) : fares.length === 0 ? (
         <p className="hm-empty">
-          {failed ? '운임을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.' : '이 노선은 아직 보여줄 운항편 운임이 없어요. 날짜를 골라 검색해 보세요.'}
+          {failed ? '운임을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.' : '이번 주에는 이 노선의 실제 운항편이 없어요.'}
         </p>
       ) : (
         <div className="hm-bars">
           {fares.map(f => {
+            if (f.min_price === null) {
+              // 운항편은 있지만 아직 실시세를 받지 않은 날: 높이 없이 '시세 확인'만 보여준다
+              return (
+                <span key={f.date} className="hm-bar-col">
+                  <button
+                    className="hm-bar unpriced"
+                    onClick={() => onPick(route, f.date)}
+                    aria-label={`${longDate(f.date)} 운항편 ${f.flights}편 · 검색해서 시세 확인`}
+                    title={`${longDate(f.date)} 운항편 ${f.flights}편 · 검색하면 실시세를 받아와요`}
+                  >
+                    시세<br />확인
+                  </button>
+                  <small>{shortDate(f.date)}</small>
+                </span>
+              )
+            }
             const isMin = f.date === minDate
             return (
               <span key={f.date} className="hm-bar-col">
@@ -110,7 +129,7 @@ function LowestFares({ onPick }: { onPick: (code: string, date: string) => void 
                   style={{ height: `${height(f.min_price)}%` }}
                   onClick={() => onPick(route, f.date)}
                   aria-label={`${longDate(f.date)} 최저 ${won(f.min_price)} 항공편 검색`}
-                  title={`${longDate(f.date)} ${won(f.min_price)}`}
+                  title={`${longDate(f.date)} ${won(f.min_price)} · 운항편 ${f.flights}편`}
                 />
                 <small>{shortDate(f.date)}</small>
               </span>
@@ -118,7 +137,7 @@ function LowestFares({ onPick }: { onPick: (code: string, date: string) => void 
           })}
         </div>
       )}
-      <p className="hm-note"><Info size={14} /> DB에 있는 실제 운항편의 최저 운임이에요 · 막대를 누르면 그날 항공편을 검색해요</p>
+      <p className="hm-note"><Info size={14} /> 운항편: 한국공항공사 · 인천국제공항공사 / 운임: SerpApi Google Flights 실시세 · 막대를 누르면 그날 항공편을 검색해요</p>
     </section>
   )
 }
@@ -163,18 +182,11 @@ export default function Home({
               <button className="hm-btn-line" onClick={onGoNextrip}>내 일정 보기</button>
             </div>
           </div>
-          <div className="hm-plan" aria-label="NEXTRIP 일정 구성 예시">
-            <div className="hm-plan-head">
-              <b>일정 미리보기</b><span>구성 예시</span>
-              <span className="hm-plan-days"><em className="on">1일차</em><em>2일차</em><em>마지막 날</em></span>
-            </div>
-            <ol className="hm-plan-steps">
-              <li><i className="on" /><div><small>항공편 도착 후</small><b>공항 → 숙소 이동 · 체크인</b></div></li>
-              <li><i /><div><small>오후</small><b>숙소 근처 관광지</b></div><span className="hm-chip-btn">교체</span></li>
-              <li><i /><div><small>저녁</small><b>현지 식당</b></div><span className="hm-chip-btn">교체</span></li>
-            </ol>
-            <div className="hm-plan-pack"><b>짐 리스트</b><span>여권</span><span>충전기 · 어댑터</span><span>날씨에 맞는 옷</span></div>
-          </div>
+          <ol className="hm-steps" aria-label="NEXTRIP 이용 순서">
+            <li><b>1</b><div><strong>항공권 예약</strong><span>예약한 항공편의 도착 · 출발 시각을 가져와요</span></div></li>
+            <li><b>2</b><div><strong>여행 스타일 고르기</strong><span>여행 유형과 예산을 고르면 AI가 일자별 일정을 짜요</span></div></li>
+            <li><b>3</b><div><strong>장소 교체 · 짐 리스트</strong><span>마음에 안 드는 장소는 바꾸고 짐 리스트도 받아요</span></div></li>
+          </ol>
         </div>
       </section>
 
