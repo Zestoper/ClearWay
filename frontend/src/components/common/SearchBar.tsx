@@ -3,7 +3,6 @@ import { useState } from 'react';
 import './SearchBar.css';
 import DatePicker from './DatePicker';
 import type { SearchParams } from '../../types';
-import { useToast } from './ToastProvider';
 
 // 실데이터(공공 API) 기준 출발편이 많은 공항
 export const FROM_AIRPORTS = [
@@ -130,9 +129,7 @@ function plusDays(base: string, n: number) {
 }
 
 export default function SearchBar({ onSearch, onGoMyTrips, onGoCheckin, isLoggedIn, onGoFlightStatus, topSlot }: Props) {
-    const { toast } = useToast()
     const [activeTab, setActiveTab] = useState('booking');
-    const [bookingType, setBookingType] = useState('regular');
     const [tripType, setTripType] = useState('roundtrip');
     const [fromCode, setFromCode] = useState('ICN');
     const [toCode, setToCode] = useState('');
@@ -172,9 +169,6 @@ export default function SearchBar({ onSearch, onGoMyTrips, onGoCheckin, isLogged
 
     function handleSearch() {
         if (!toCode || !date) return;
-        if (bookingType === 'mileage') {
-            toast('마일리지 예매는 현재 준비 중입니다. 일반 예매로 검색합니다.', 'info');
-        }
         onSearch({
             from_code: fromCode,
             to_code: toCode,
@@ -278,20 +272,6 @@ export default function SearchBar({ onSearch, onGoMyTrips, onGoCheckin, isLogged
                     {activeTab === 'booking' && (
                         <>
                             <div className="search-suboptions">
-                                <div className="booking-type-toggle">
-                                    <button
-                                        className={bookingType === 'regular' ? 'active' : ''}
-                                        onClick={() => setBookingType('regular')}
-                                    >
-                                        예매
-                                    </button>
-                                    <button
-                                        className={bookingType === 'mileage' ? 'active' : ''}
-                                        onClick={() => setBookingType('mileage')}
-                                    >
-                                        마일리지 예매
-                                    </button>
-                                </div>
                                 <div className="trip-type-options">
                                     <button
                                         className={tripType === 'roundtrip' ? 'active' : ''}

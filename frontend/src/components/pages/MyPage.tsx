@@ -30,7 +30,7 @@ const QUICK_LINKS: { icon: React.ReactNode; label: string; sub: string; modal: M
   },
   {
     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
-    label: '멤버십 혜택', sub: '등급별 혜택 안내', modal: 'membership',
+    label: '멤버십 등급', sub: '등급 기준 · 적립 안내', modal: 'membership',
   },
   {
     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>,
@@ -63,19 +63,11 @@ const STATUS_LABEL: Record<string, { text: string; cls: string }> = {
   cancelled:  { text: '취소됨',      cls: 'cancelled'  },
 }
 
-const TIER_BENEFITS = [
-  {
-    tier: 'BLUE', color: '#1d4ed8', bg: '#eff6ff',
-    benefits: ['마일리지 적립 3~5%', '기내 Wi-Fi 할인 10%', '온라인 체크인', '기본 고객센터 지원'],
-  },
-  {
-    tier: 'RED', color: '#dc2626', bg: '#fff1f2',
-    benefits: ['마일리지 적립 5~8%', '기내 Wi-Fi 무료', '공항 라운지 할인 50%', '좌석 업그레이드 우선권', '수하물 우선 처리'],
-  },
-  {
-    tier: 'RAINBOW', color: '#7c3aed', bg: '#f5f3ff',
-    benefits: ['마일리지 적립 7~10%', '기내 Wi-Fi 무료', '공항 라운지 무료 (동반 1인)', '좌석 업그레이드 연 2회', '전용 고객센터', '우선 탑승'],
-  },
+// 등급 기준: 백엔드 User.tier와 같은 값 (BLUE 5만 미만 · RED 5만 ~ 20만 · RAINBOW 20만 초과)
+const TIERS = [
+  { tier: 'BLUE', color: '#1d4ed8', bg: '#eff6ff', range: '0 ~ 49,999 마일' },
+  { tier: 'RED', color: '#dc2626', bg: '#fff1f2', range: '50,000 ~ 200,000 마일' },
+  { tier: 'RAINBOW', color: '#7c3aed', bg: '#f5f3ff', range: '200,001 마일 이상' },
 ]
 
 function EyeIcon({ show }: { show: boolean }) {
@@ -260,23 +252,31 @@ export default function MyPage({ user, onGoLogin, onUpdateUser }: Props) {
         <div className="mp-modal-overlay" onClick={closeModal}>
           <div className="mp-modal" onClick={e => e.stopPropagation()}>
             <div className="mp-modal-header">
-              <h2>멤버십 혜택</h2>
+              <h2>멤버십 등급</h2>
               <button className="mp-modal-close" onClick={closeModal}><X size="1em" /></button>
             </div>
             <div className="mp-modal-body">
               <p className="mp-modal-desc">현재 등급: <strong className={`mp-tier-text mp-tier-text--${tier.toLowerCase()}`}>{tier} 회원</strong></p>
-              {TIER_BENEFITS.map(t => (
+              {TIERS.map(t => (
                 <div key={t.tier} className={`mp-tier-card ${t.tier === tier ? 'active' : ''}`} style={t.tier === tier ? { background: t.bg, borderColor: t.color } : {}}>
                   <div className="mp-tier-header">
                     <span className="mp-tier-name" style={{ color: t.color }}>{t.tier}</span>
                     {t.tier === tier && <span className="mp-tier-current-badge">현재 등급</span>}
-                    <span className="mp-tier-req">{t.tier === 'BLUE' ? '기본' : t.tier === 'RED' ? '5만 마일 달성' : '20만 마일 달성'}</span>
+                    <span className="mp-tier-req">{t.range}</span>
                   </div>
-                  <ul className="mp-tier-benefits">
-                    {t.benefits.map((b, i) => <li key={i}><Check size="1em" /> {b}</li>)}
-                  </ul>
                 </div>
               ))}
+              <div className="mp-tier-card">
+                <div className="mp-tier-header">
+                  <span className="mp-tier-name">마일리지 적립</span>
+                  <span className="mp-tier-req">모든 등급 같음</span>
+                </div>
+                <ul className="mp-tier-benefits">
+                  <li><Check size="1em" /> 일반석: 결제 금액의 4%</li>
+                  <li><Check size="1em" /> 비즈니스석: 결제 금액의 8%</li>
+                  <li><Check size="1em" /> 회원 예약만 적립 · 예약을 취소하면 적립분이 차감돼요</li>
+                </ul>
+              </div>
               {tier !== 'RAINBOW' && (
                 <div className="mp-tier-progress-box">
                   <p>{tierInfo.next} 등급까지 <strong>{milesLeft.toLocaleString()} 마일</strong> 남았습니다</p>
