@@ -5,6 +5,11 @@
 ## 시연 영상
 https://github.com/user-attachments/assets/49607a6b-1db7-49d1-aab9-4dccae5d4247
 
+### 화면 미리보기
+![CLEARWAY 화면 미리보기](docs/demo.gif)
+
+> 최저가 그래프에서 날짜를 골라 그날 실제 운항편 검색 · 가격순 정렬 · 배포된 실제 사이트에서 녹화
+
 **서비스**: https://clearway.junyoungp.dev
 > 백엔드는 Render 무료 플랜이라 처음 접속 시 서버가 깨어나는 데 최대 1분 정도 걸립니다.
 
