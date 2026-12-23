@@ -1,5 +1,13 @@
 const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:8000/api/v1'
 
+export class ApiError extends Error {
+  status: number
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
 function getToken(): string | null {
   return localStorage.getItem('token')
 }
@@ -28,7 +36,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
       ? '서버에 일시적인 문제가 있습니다. 잠시 후 다시 시도해주세요.'
       : '오류가 발생했습니다.'
     const err = await res.json().catch(() => ({ detail: fallback }))
-    throw new Error(err.detail ?? '오류가 발생했습니다.')
+    throw new ApiError(res.status, err.detail ?? '오류가 발생했습니다.')
   }
   if (res.status === 204) return null as T
   return res.json()

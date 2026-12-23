@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import './BookingFlow.css'
 import type { BookingFlight } from '../../types'
 import { createBooking } from '../../services/bookings'
+import type { BookingRecord } from '../../services/bookings'
 import type { User } from '../../services/auth'
-import { api } from '../../services/api'
+import { api, ApiError } from '../../services/api'
 import { useToast } from '../common/ToastProvider'
 import { ArrowLeft, ArrowRight, Check, Drama, Hotel, MapIcon, Plane, Soup, Sunset, TriangleAlert, X } from 'lucide-react'
 
@@ -123,6 +124,9 @@ export default function BookingFlow({ flight, user, onGoReservations, onGoHome, 
   const [allReturnBookingRefs, setAllReturnBookingRefs] = useState<string[]>([])
   const [totalMilesEarned, setTotalMilesEarned] = useState(0)
 
+  // 여러 명을 예약하다 중간에 실패했을 때 이미 끝난 예약을 다시 만들지 않도록 기억한다
+  const booked = useRef<Record<string, BookingRecord>>({})
+
   const totalRows = flight.fareClass === 'economy' ? 30 : 8
   const [occupied, setOccupied] = useState<string[]>([])
   const [returnOccupied, setReturnOccupied] = useState<string[]>([])
@@ -163,10 +167,35 @@ export default function BookingFlow({ flight, user, onGoReservations, onGoHome, 
   const totalPrice = flight.price * paxCount + totalSeatSurcharge +
     (flight.returnFlight ? flight.returnFlight.price * paxCount + totalReturnSeatSurcharge : 0)
 
+  // 고른 좌석을 결제 직전에 다른 사람이 예약했을 때 — 그 좌석만 비우고 좌석 선택으로 돌아간다
+  function returnToSeat(paxIdx: number, isReturn: boolean) {
+    const clear = <T,>(empty: T) => (prev: T[]) => prev.map((v, i) => (i === paxIdx ? empty : v))
+    const taken = isReturn ? returnSeats[paxIdx] : seats[paxIdx]
+    if (isReturn) {
+      setReturnSeats(clear<string | null>(null))
+      setReturnSeatSurcharges(clear(0))
+      if (taken) setReturnOccupied(prev => [...prev, taken])
+    } else {
+      setSeats(clear<string | null>(null))
+      setSeatSurcharges(clear(0))
+      if (taken) setOccupied(prev => [...prev, taken])
+    }
+    setSeatTab(isReturn ? 'return' : 'outbound')
+    setActiveSeatPaxIdx(paxIdx)
+    setStep(2)
+  }
+
   async function handlePay() {
     if (payLoading) return
     setPayLoading(true)
     setApiError('')
+    let current = { paxIdx: 0, isReturn: false }
+    const bookOnce = async (paxIdx: number, isReturn: boolean, payload: Parameters<typeof createBooking>[0]) => {
+      current = { paxIdx, isReturn }
+      const key = `${isReturn ? 'return' : 'outbound'}-${paxIdx}`
+      booked.current[key] ??= await createBooking(payload)
+      return booked.current[key]
+    }
     try {
       const refs: string[] = []
       const retRefs: string[] = []
@@ -182,7 +211,7 @@ export default function BookingFlow({ flight, user, onGoReservations, onGoHome, 
           email: p.email,
           phone: p.phone,
         }
-        const result = await createBooking({
+        const result = await bookOnce(i, false, {
           flight_id: flight.flightId,
           seat_number: seats[i] ?? undefined,
           seat_surcharge: seatSurcharges[i],
@@ -192,7 +221,7 @@ export default function BookingFlow({ flight, user, onGoReservations, onGoHome, 
         milesSum += result.miles_earned
 
         if (flight.returnFlight) {
-          const ret = await createBooking({
+          const ret = await bookOnce(i, true, {
             flight_id: flight.returnFlight.flightId,
             seat_number: returnSeats[i] ?? undefined,
             seat_surcharge: returnSeatSurcharges[i],
@@ -210,6 +239,11 @@ export default function BookingFlow({ flight, user, onGoReservations, onGoHome, 
       toast('예약이 완료되었습니다!', 'success')
       setStep(4)
     } catch (err: unknown) {
+      if (err instanceof ApiError && err.status === 409) {
+        toast(err.message, 'error')
+        returnToSeat(current.paxIdx, current.isReturn)
+        return
+      }
       setApiError(err instanceof Error ? err.message : '결제 처리 중 오류가 발생했습니다.')
     } finally {
       setPayLoading(false)
@@ -524,6 +558,10 @@ export default function BookingFlow({ flight, user, onGoReservations, onGoHome, 
               const curSeat = curSeatsArr[activeSeatPaxIdx]
 
               function handleSeatClick(seatId: string, type: SeatType) {
+                if (booked.current[`${isReturn ? 'return' : 'outbound'}-${activeSeatPaxIdx}`]) {
+                  toast('이 승객은 이미 예약이 끝나서 좌석을 바꿀 수 없어요.', 'info')
+                  return
+                }
                 const surcharge = SEAT_SURCHARGE[type]
                 if (isReturn) {
                   const isDeselect = returnSeats[activeSeatPaxIdx] === seatId

@@ -48,6 +48,16 @@ def create_booking(
     if flight.is_cancelled:
         raise HTTPException(status_code=400, detail="운항이 중단된 항공편입니다.")
 
+    # 위에서 항공편 행을 잠갔으므로 동시에 눌러도 한 명씩 차례로 확인한다.
+    # 좌석 번호는 등급마다 따로 있다 (1A가 이코노미와 비즈니스에 모두 있음)
+    if body.seat_number and db.query(Booking.id).filter(
+        Booking.flight_id == flight.id,
+        Booking.fare_class == body.fare_class,
+        Booking.seat_number == body.seat_number,
+        Booking.status != BookingStatus.cancelled,
+    ).first():
+        raise HTTPException(status_code=409, detail=f"{body.seat_number} 좌석은 방금 다른 분이 예약했어요. 다른 좌석을 골라 주세요.")
+
     if body.fare_class == "economy":
         if flight.economy_seats <= 0:
             raise HTTPException(status_code=400, detail="이코노미 좌석이 매진되었습니다.")
