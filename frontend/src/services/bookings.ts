@@ -38,7 +38,6 @@ export interface BookingCreatePayload {
   flight_id: number
   fare_class: string
   seat_number?: string
-  seat_surcharge?: number
   passenger_name_ko: string
   passenger_last_name_en: string
   passport_no: string

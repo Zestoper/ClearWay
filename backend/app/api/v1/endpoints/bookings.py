@@ -10,6 +10,7 @@ from app.models.flight import Flight
 from app.models.user import User
 from app.schemas.booking import BookingCreate, BookingOut
 from app.api.v1.deps import get_current_user, get_optional_user
+from app.services.seats import seat_surcharge
 
 router = APIRouter()
 
@@ -41,6 +42,10 @@ def create_booking(
     db: Session = Depends(get_db),
     current_user: Optional[User] = Depends(get_optional_user),
 ):
+    try:
+        surcharge = seat_surcharge(body.fare_class, body.seat_number) if body.seat_number else 0
+    except ValueError:
+        raise HTTPException(status_code=400, detail="없는 좌석이에요. 좌석을 다시 골라 주세요.")
 
     flight = db.query(Flight).with_for_update().filter(Flight.id == body.flight_id).first()
     if not flight:
@@ -69,7 +74,7 @@ def create_booking(
         flight.business_seats -= 1
         price = float(flight.business_price)
 
-    price += float(body.seat_surcharge)
+    price += surcharge
 
     ref = _gen_ref()
     while db.query(Booking).filter(Booking.booking_ref == ref).first():
@@ -200,7 +205,8 @@ def cancel_booking(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    booking = db.query(Booking).filter(
+    # 예약을 잠가서 취소를 동시에 여러 번 눌러도 한 번만 처리한다
+    booking = db.query(Booking).with_for_update().filter(
         Booking.booking_ref == booking_ref,
         Booking.user_id == current_user.id,
     ).first()
@@ -209,7 +215,8 @@ def cancel_booking(
     if booking.status not in (BookingStatus.confirmed, BookingStatus.checked_in):
         raise HTTPException(status_code=400, detail="취소할 수 없는 상태입니다.")
 
-    flight = booking.flight
+    # 남은 좌석 수를 바꾸므로 예약할 때와 똑같이 항공편도 잠근다
+    flight = db.query(Flight).with_for_update().filter(Flight.id == booking.flight_id).one()
     depart_h, depart_m = map(int, flight.depart_time.split(":"))
     depart_dt = datetime.combine(flight.date, time(depart_h, depart_m), tzinfo=timezone.utc)
     diff_days = (depart_dt - datetime.now(timezone.utc)).total_seconds() / 86400

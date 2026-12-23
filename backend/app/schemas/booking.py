@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel
 from datetime import datetime
 from decimal import Decimal
@@ -5,9 +7,8 @@ from app.schemas.flight import FlightOut
 
 class BookingCreate(BaseModel):
     flight_id: int
-    fare_class: str
+    fare_class: Literal["economy", "business"]
     seat_number: str | None = None
-    seat_surcharge: int = 0
     passenger_name_ko: str
     passenger_last_name_en: str
     passport_no: str
