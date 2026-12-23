@@ -41,6 +41,7 @@ const PREFERRED_ROWS_BIZ = [1, 2, 3]
 
 type SeatType = 'standard' | 'preferred' | 'emergency'
 
+// 실제 결제 금액은 서버(backend/app/services/seats.py)가 같은 규칙으로 계산한다. 바꿀 때는 함께 바꾼다.
 function getSeatType(row: number, col: string, fareClass: string): SeatType {
   if (fareClass === 'economy') {
     if (EMERGENCY_ROWS.includes(row)) return 'emergency'
@@ -214,7 +215,6 @@ export default function BookingFlow({ flight, user, onGoReservations, onGoHome, 
         const result = await bookOnce(i, false, {
           flight_id: flight.flightId,
           seat_number: seats[i] ?? undefined,
-          seat_surcharge: seatSurcharges[i],
           ...paxPayload,
         })
         refs.push(result.booking_ref)
@@ -224,7 +224,6 @@ export default function BookingFlow({ flight, user, onGoReservations, onGoHome, 
           const ret = await bookOnce(i, true, {
             flight_id: flight.returnFlight.flightId,
             seat_number: returnSeats[i] ?? undefined,
-            seat_surcharge: returnSeatSurcharges[i],
             ...paxPayload,
           })
           retRefs.push(ret.booking_ref)
